@@ -1,0 +1,6 @@
+{
+  "name": "craftmark-handmade-mark-certification",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}

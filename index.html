@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Craftmark &amp; handmade-mark certification kit · Open MSME</title>
+  <meta name="description" content="Prepare a Craftmark, Handloom Mark or Silk Mark application in your browser: a criterion-by-criterion self-assessment with its sources, a stage-by-stage process record with photos, and a print-ready application or renewal dossier. Nothing leaves your device.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Craftmark &amp; handmade-mark certification kit · Open MSME">
+  <meta property="og:description" content="Self-assess against the criteria a mark's body has described, document each craft stage with photos, and print an application or renewal dossier.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">handmade-mark kit</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Craft · India</div>
+        <h1>Craftmark &amp; handmade-mark certification kit</h1>
+        <p class="lede">Check your craft against what Craftmark, the Handloom Mark or the Silk Mark has said it looks for, record every stage of the process with photos, and print an application or renewal dossier to take to the certifying body.</p>
+        <div class="who">
+          <span class="pill">Craft enterprises, producer groups &amp; NGOs</span>
+          <span class="pill reg">Craftmark (AIACA) · Handloom Mark · Silk Mark</span>
+          <span class="pill">Works offline, data stays here</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <p class="disclaimer-top" role="note"><strong>A preparation kit, not a certification.</strong> Only AIACA, the Textiles Committee or the Silk Mark Organisation of India decides. Their full, current criteria, forms and fees are not all public: every criterion here shows where it was read and when, and the dossier stays stamped <b>DRAFT</b> until you have confirmed each one against the body's current document. Everything you type and every photo stays in this browser on this device; it does not sync to your other devices. Save a backup file to keep it safe or move it.</p>
+
+      <div id="alert" class="alert" role="alert" hidden></div>
+
+      <div class="current card" id="current">
+        <div class="field">
+          <label for="pick">Dossier you are working on</label>
+          <select id="pick"></select>
+        </div>
+        <p class="small" id="current-sum">No dossier yet: start one on the first tab.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Sections">
+        <button type="button" role="tab" id="tab-start" aria-controls="p-start" aria-selected="true">Start</button>
+        <button type="button" role="tab" id="tab-app" aria-controls="p-app" aria-selected="false" tabindex="-1">Applicant &amp; process</button>
+        <button type="button" role="tab" id="tab-self" aria-controls="p-self" aria-selected="false" tabindex="-1">Self-assessment</button>
+        <button type="button" role="tab" id="tab-stages" aria-controls="p-stages" aria-selected="false" tabindex="-1">Process &amp; photos</button>
+        <button type="button" role="tab" id="tab-docs" aria-controls="p-docs" aria-selected="false" tabindex="-1">Documents &amp; renewal</button>
+        <button type="button" role="tab" id="tab-dossier" aria-controls="p-dossier" aria-selected="false" tabindex="-1">Dossier</button>
+      </div>
+
+      <!-- START -->
+      <section class="card" role="tabpanel" id="p-start" aria-labelledby="tab-start">
+        <h2>Start a dossier</h2>
+        <p class="small">One dossier is one mark and one craft process. Craftmark licenses each process separately, so a group with two processes keeps two dossiers.</p>
+        <div class="row2">
+          <div class="field">
+            <label for="new-mark">Mark</label>
+            <select id="new-mark">
+              <option value="craftmark">Craftmark (AIACA)</option>
+              <option value="handloom">Handloom Mark (Textiles Committee)</option>
+              <option value="silk">Silk Mark (SMOI)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="new-kind">Kind</label>
+            <select id="new-kind">
+              <option value="application">First application</option>
+              <option value="renewal">Renewal</option>
+            </select>
+          </div>
+        </div>
+        <div class="btnrow"><button class="btn primary" id="new" type="button">Start dossier</button></div>
+
+        <div id="mark-info" class="markinfo"></div>
+
+        <h2 class="h2gap">Your dossiers</h2>
+        <div id="list"></div>
+
+        <h2 class="h2gap">Backup</h2>
+        <p class="small">A backup file holds every dossier and photo. Keep it somewhere safe: clearing this browser's data deletes everything here. A damaged or foreign file is refused and nothing here changes.</p>
+        <div class="btnrow">
+          <button class="btn ghost" id="export" type="button">Save backup file</button>
+          <label class="btn ghost filebtn">Load backup file<input type="file" id="import" accept="application/json,.json" class="sr"></label>
+        </div>
+        <p class="small" id="io-note" role="status"></p>
+      </section>
+
+      <!-- APPLICANT -->
+      <section class="card" role="tabpanel" id="p-app" aria-labelledby="tab-app" hidden>
+        <div class="needs" data-needs><h2>Applicant &amp; process</h2><p class="small">Start or pick a dossier first.</p></div>
+        <div data-has hidden>
+          <h2>Applicant</h2>
+          <div class="field"><label for="a-name">Name of the enterprise, group or NGO</label><input type="text" id="a-name" data-bind="applicant.name" autocomplete="organization"></div>
+          <div class="field"><label for="a-type">Applicant type <span class="hint" id="a-type-src"></span></label><select id="a-type" data-bind="applicant.type"></select></div>
+          <div class="field"><label for="a-addr">Address</label><textarea id="a-addr" rows="2" data-bind="applicant.address"></textarea></div>
+          <div class="row2">
+            <div class="field"><label for="a-contact">Contact person</label><input type="text" id="a-contact" data-bind="applicant.contact" autocomplete="name"></div>
+            <div class="field"><label for="a-phone">Phone</label><input type="text" id="a-phone" data-bind="applicant.phone" inputmode="tel" autocomplete="tel"></div>
+          </div>
+          <div class="field"><label for="a-email">Email</label><input type="text" id="a-email" data-bind="applicant.email" inputmode="email" autocomplete="email"></div>
+
+          <h2 class="h2gap">The craft process</h2>
+          <div class="field"><label for="p-name">Name of the craft process <span class="hint">the one process this dossier is for</span></label><input type="text" id="p-name" data-bind="process.name" placeholder="e.g. hand block print, extra-weft handloom weaving"></div>
+          <div class="field"><label for="p-products">Products made by it</label><input type="text" id="p-products" data-bind="process.products" placeholder="e.g. stoles, yardage"></div>
+          <div class="field"><label for="p-mat">Main raw materials</label><input type="text" id="p-mat" data-bind="process.materials" placeholder="e.g. mill-spun cotton yarn, natural indigo"></div>
+          <div class="field" id="fibre-field"><label for="p-fibre">Fibre content, as you declare it</label>
+            <select id="p-fibre" data-bind="process.fibre">
+              <option value="">Not stated</option>
+              <option value="pure-silk">Pure natural silk</option>
+              <option value="blend">Silk blended with another fibre</option>
+              <option value="other">Not silk</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- SELF-ASSESSMENT -->
+      <section class="card" role="tabpanel" id="p-self" aria-labelledby="tab-self" hidden>
+        <div class="needs" data-needs><h2>Self-assessment</h2><p class="small">Start or pick a dossier first.</p></div>
+        <div data-has hidden>
+          <h2>Self-assessment</h2>
+          <div id="self-sum" class="selfsum"></div>
+          <p class="small">Some criteria are worked out from your process record and cannot be answered by hand: change the record if it is wrong. For each criterion, tick <em>confirmed</em> only once you have read it against the body's current criteria or heard it from the body.</p>
+          <div class="field"><label for="checked">Which document or contact did you check the criteria against, and when?</label><input type="text" id="checked" data-bind="checkedAgainst" placeholder="e.g. criteria sheet given by the body's office, dated …"></div>
+          <div id="criteria"></div>
+          <h3>Add a criterion the body gave you</h3>
+          <p class="small">The bodies have process-specific standards this tool does not hold. Add each one they give you.</p>
+          <div class="field"><label for="cc-text">Criterion</label><input type="text" id="cc-text"></div>
+          <div class="field"><label for="cc-src">Where it comes from</label><input type="text" id="cc-src" placeholder="e.g. letter from the body, dated …"></div>
+          <div class="btnrow"><button class="btn ghost" id="cc-add" type="button">Add criterion</button></div>
+          <p class="small bad-text" id="cc-err" role="status"></p>
+        </div>
+      </section>
+
+      <!-- STAGES -->
+      <section class="card" role="tabpanel" id="p-stages" aria-labelledby="tab-stages" hidden>
+        <div class="needs" data-needs><h2>Process &amp; photos</h2><p class="small">Start or pick a dossier first.</p></div>
+        <div data-has hidden>
+          <h2>Process stages and photos</h2>
+          <p class="small">Record every stage from raw material to finished product, in order, with at least one captioned photo each. A stage done elsewhere or by machine (for example mill-spun yarn bought in) can be marked outside the process to be certified, with the reason: it still shows in the dossier.</p>
+          <div id="ev-sum"></div>
+          <div id="stages"></div>
+          <div class="btnrow"><button class="btn primary" id="add-stage" type="button">Add a stage</button></div>
+          <h2 class="h2gap">Finished product photos</h2>
+          <div id="product-photos"></div>
+        </div>
+      </section>
+
+      <!-- DOCS & RENEWAL -->
+      <section class="card" role="tabpanel" id="p-docs" aria-labelledby="tab-docs" hidden>
+        <div class="needs" data-needs><h2>Documents &amp; renewal</h2><p class="small">Start or pick a dossier first.</p></div>
+        <div data-has hidden>
+          <h2>Documents to carry</h2>
+          <div id="docs"></div>
+          <div class="field"><label for="cd-text">Add a document the body asks for</label><input type="text" id="cd-text"></div>
+          <div class="btnrow"><button class="btn ghost" id="cd-add" type="button">Add document</button></div>
+          <p class="small bad-text" id="cd-err" role="status"></p>
+
+          <h2 class="h2gap">Renewal</h2>
+          <p class="small" id="ren-kind"></p>
+          <p class="note" id="ren-src"></p>
+          <div class="field"><label for="r-no">Licence or registration number</label><input type="text" id="r-no" data-bind="renewal.licenceNo"></div>
+          <div class="row2">
+            <div class="field"><label for="r-issued">Issued on</label><input type="date" id="r-issued" data-bind="renewal.issued"></div>
+            <div class="field"><label for="r-until">Valid until <span class="hint">as printed on it</span></label><input type="date" id="r-until" data-bind="renewal.validUntil"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="r-term">Or validity in months <span class="hint">only if “valid until” is blank</span></label><input type="text" id="r-term" data-bind="renewal.termMonths" inputmode="numeric"></div>
+            <div class="field"><label for="r-win">Remind me this many days before <span class="hint">your choice</span></label><input type="text" id="r-win" data-bind="renewal.windowDays" inputmode="numeric"></div>
+          </div>
+          <div id="ren-status" class="renstatus" role="status"></div>
+          <div class="field"><label for="r-changes">What changed since the last certification</label><textarea id="r-changes" rows="3" data-bind="renewal.changes" placeholder="new stages, artisans, location, tools or materials, or “no change”"></textarea></div>
+        </div>
+      </section>
+
+      <!-- DOSSIER -->
+      <section class="card" role="tabpanel" id="p-dossier" aria-labelledby="tab-dossier" hidden>
+        <div class="needs" data-needs><h2>Dossier</h2><p class="small">Start or pick a dossier first.</p></div>
+        <div data-has hidden>
+          <div class="btnrow noprint"><button class="btn primary" id="print" type="button">Print / Save PDF</button></div>
+          <div id="dossier" class="dossier"></div>
+        </div>
+      </section>
+
+      <section class="prose noprint">
+        <h2>How it works</h2>
+        <p><strong>Self-assessment.</strong> Each mark comes with the criteria its body has described publicly, each with the page it was read on and the date. Criteria marked <em>from your record</em> are worked out from what you enter on the Process tab: a stage recorded on a power loom contradicts a Handloom Mark claim, a power-driven stage contradicts a Craftmark claim, and a declared silk blend contradicts a Silk Mark claim. You cannot tick those away; you can only correct the record. An unanswered criterion is a gap, never a pass, and a stage list that is empty is incomplete, never “all photographed”.</p>
+        <p><strong>DRAFT and INCOMPLETE.</strong> The dossier carries <b>DRAFT</b> until every criterion is ticked as confirmed against the body's current document and you have named that document. It carries <b>INCOMPLETE</b> while any criterion is unmet, contradicted or unanswered, any stage lacks a captioned photo or its description, any document is not ready, or (for a renewal) the licence number, validity or change note is missing. Without either stamp it says <em>prepared</em>, which means only that this kit finds nothing missing.</p>
+        <p><strong>Renewal dates.</strong> The “valid until” date on your certificate always wins. If you give only an issue date and a term, the date is computed by adding whole months (a day past the end of the month moves to its last day) and labelled computed. The kit assumes no term for any mark.</p>
+        <p><strong>Which mark says what.</strong> Craftmark is about hand processes. The Handloom Mark is about the loom: it says nothing about spinning or dyeing. The Silk Mark is about fibre purity and is not a handmade mark at all.</p>
+        <details class="assumptions">
+          <summary>A worked example (made up)</summary>
+          <p>A made-up group, “Example Craft Collective”, prepares a Craftmark dossier for hand block printing with three stages: washing the cloth (by hand), printing (hand tools: teak blocks) and cutting the yardage. They first record cutting as “with a power-driven machine”. The criterion on hand stages shows <em>Contradicted by your record: stage 3 (Cutting)</em> and the dossier is INCOMPLETE. They ask AIACA, who say cutting is outside the certified process; they mark stage 3 outside the process with that reason, and the criterion becomes <em>Met</em>, while the dossier still shows the cutting stage and the reason. Stage 2 has two photos, one without a caption: “stage 2 (Printing): 1 photo has no caption”. With all criteria confirmed against a criteria sheet from AIACA, the stamps clear.</p>
+        </details>
+        <h2>Related Open MSME tools</h2>
+        <ul>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/client-side-craft-photo-studio/">Client-side craft photo studio</a>, for the product photos.</li>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/gi-tag-eligibility-filing-navigator/">GI tag eligibility &amp; filing navigator</a>, for a geographical indication.</li>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/india-artisan-formalization-navigator/">India artisan formalization navigator</a>, for PAN, GST and artisan registration.</li>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/living-wage-craft-pricing-calculator/">Living-wage craft pricing calculator</a>, to price what the mark lets you charge.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/marks.js"></script>
+  <script src="assets/kit.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

@@ -223,3 +223,39 @@ test("a backup round-trips, and damaged files are refused loudly", () => {
 test("today's date is taken from the clock passed in, in local time", () => {
   assert.equal(K.todayISO(new Date(2026, 0, 5, 23, 59)), "2026-01-05");
 });
+
+/* Review fixes (MSME-688 review, 29 Dec 2026). */
+test("Handloom Mark: a power loom stage marked outside the process is still a contradiction", () => {
+  const d = full("handloom");
+  d.stages.push(stage({ name: "Weaving body", method: "powerloom", inScope: false, outWhy: "done by a contractor" }));
+  const r = row(d, "hm-loom");
+  assert.equal(r.status, "conflict");
+  assert.match(r.detail, /stage 2 \(Weaving body\)/);
+  assert.ok(K.review(d, have, TODAY).stamps.includes("INCOMPLETE"));
+});
+test("an expired licence reads as expired even when the reminder window is blank or not a number", () => {
+  for (const w of ["", "abc"]) {
+    const r = K.renewalStatus({ validUntil: "2026-12-01", windowDays: w }, TODAY);
+    assert.equal(r.state, "expired", w); assert.equal(r.daysLeft, -28);
+    assert.equal(K.renewalText(r), "EXPIRED 28 days ago");
+  }
+  assert.equal(K.renewalStatus({ validUntil: "2027-06-01", windowDays: "" }, TODAY).state, "unknown");
+});
+test("a backup that parses but has the wrong shape is refused, never thrown or accepted", () => {
+  const d = full("craftmark");
+  const photos = { p1: "data:image/jpeg;base64,AAAA", p2: "data:image/jpeg;base64,BBBB" };
+  const breakers = [
+    (x) => { x.stages[0] = null; }, (x) => { x.stages[0].photos = "x"; }, (x) => { x.productPhotos = "x"; },
+    (x) => { x.applicant.name = null; }, (x) => { x.stages[0].name = 5; }, (x) => { x.custom = {}; },
+    (x) => { delete x.process.name; }, (x) => { x.answers["cm-visit"] = { v: "na", why: 5 }; }, (x) => { x.docs.c1 = "yes"; },
+    (x) => { x.stages[0].inScope = "no"; }, (x) => { x.renewal.windowDays = 60; }
+  ];
+  for (const brk of breakers) {
+    const x = JSON.parse(JSON.stringify(d)); brk(x);
+    const r = K.parseBackup(K.makeBackup({ dossiers: [x] }, photos));
+    assert.equal(r.ok, false, brk.toString()); assert.match(r.error, /Nothing in this browser was changed/);
+  }
+  const twice = K.parseBackup(K.makeBackup({ dossiers: [d, JSON.parse(JSON.stringify(d))] }, photos));
+  assert.match(twice.error, /same id as another dossier/);
+  assert.equal(K.parseBackup(K.makeBackup({ dossiers: [d, K.newDossier("silk", "renewal")] }, photos)).ok, true);
+});

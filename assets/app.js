@@ -456,7 +456,7 @@
   /* ---- render ---- */
   function renderComputed() {
     var d = cur();
-    $("current-sum").textContent = d ? (function () { var r = K.review(d, have(), today()); return (r.stamps.length ? r.stamps.join(" · ") : "Prepared") + " — " + r.assessment.gaps.length + " criteria gaps, " + r.evidence.problems.length + " evidence gaps, " + r.documents.missing.length + " documents not ready."; })() : "No dossier yet: start one on the Start tab.";
+    $("current-sum").textContent = d ? (function () { var r = K.review(d, have(), today()); return (r.stamps.length ? r.stamps.join(" · ") : "Prepared") + " — " + r.assessment.gaps.length + " criteria gaps, " + r.evidence.problems.length + " evidence gaps, " + (r.documents.empty ? "no documents listed yet." : r.documents.missing.length + " documents not ready."); })() : "No dossier yet: start one on the Start tab.";
     if (!d) return;
     renderCriteriaStatus(d); renderEvidence(d); renderRenewalStatus(d);
     if (!$("p-dossier").hidden) renderDossier(d);

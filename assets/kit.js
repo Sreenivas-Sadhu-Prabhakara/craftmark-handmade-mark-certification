@@ -82,10 +82,11 @@
         : { status: "met", detail: "Materials and tools recorded for " + (st.length === 1 ? "the one stage" : st.length === 2 ? "both stages" : "all " + st.length + " stages") + " inside the certified process." };
     },
     "handloom-weaving": function (d) {
+      // The Handloom Mark is about the fabric, not a certified process: a power loom stage counts even when marked outside it.
+      var pl = d.stages.filter(function (s) { return s.method === "powerloom"; });
+      if (pl.length) return { status: "conflict", detail: "Your own record says " + named(d, pl) + " " + (pl.length > 1 ? "are" : "is") + " woven on a power loom: that fabric is not handloom, even if the stage is marked outside the process. Ask the Regional Office before applying." };
       var st = inScope(d);
       if (!st.length) return { status: "unanswered", detail: "No stages recorded yet, so no weaving stage is on record." };
-      var pl = st.filter(function (s) { return s.method === "powerloom"; });
-      if (pl.length) return { status: "conflict", detail: "Your own record says " + named(d, pl) + " " + (pl.length > 1 ? "are" : "is") + " woven on a power loom: that fabric is not handloom." };
       var un = st.filter(function (s) { return blank(s.method); });
       if (un.length) return { status: "unanswered", detail: "How the work is done is not recorded for " + named(d, un) + "; any of them could be the weaving." };
       var hl = st.filter(function (s) { return s.method === "manualloom"; });
@@ -196,7 +197,7 @@
     } else return { state: "unknown", reason: "No validity on record: enter “valid until” from your certificate." };
     if (isDate(r.issued) && dayNum(until) <= dayNum(r.issued)) return { state: "unknown", reason: "“Valid until” is not after the issue date." };
     var left = dayNum(until) - dayNum(today);
-    if (win === null) return { state: "unknown", until: until, basis: basis, daysLeft: left, reason: "Reminder window must be a whole number of days (0 to 3650)." };
+    if (win === null && left >= 0) return { state: "unknown", until: until, basis: basis, daysLeft: left, reason: "Reminder window must be a whole number of days (0 to 3650)." };
     var state = left < 0 ? "expired" : left <= win ? "due" : "ok";
     return { state: state, until: until, basis: basis, daysLeft: left, windowDays: win };
   }
@@ -280,15 +281,32 @@
     (d.stages || []).forEach(function (s) { (s.photos || []).forEach(function (p) { out.push(p.id); }); });
     return out;
   }
+  /* Every field the page reads is checked for its type here: a file that parses but has the wrong shape must be
+     refused before it replaces anything, not crash the page after it has. */
+  function strs(o, ks) { return !!o && typeof o === "object" && ks.every(function (k) { return typeof o[k] === "string"; }); }
+  function listOf(a, ks) { return Array.isArray(a) && a.every(function (x) { return strs(x, ks); }); }
+  function mapOf(o, ok) { return !!o && typeof o === "object" && !Array.isArray(o) && Object.keys(o).every(function (k) { return ok(o[k]); }); }
+  var PHOTO = ["id", "caption", "taken", "added"];
   function checkState(s) {
     if (!s || typeof s !== "object" || !Array.isArray(s.dossiers)) return "it has no list of dossiers";
+    var ids = {};
     for (var i = 0; i < s.dossiers.length; i++) {
       var d = s.dossiers[i], n = "dossier " + (i + 1);
       if (!d || typeof d !== "object" || typeof d.id !== "string") return n + " has no id";
+      if (ids[d.id]) return n + " has the same id as another dossier"; ids[d.id] = 1;
       if (!MARKS[d.mark]) return n + " names an unknown mark (“" + d.mark + "”)";
       if (d.kind !== "application" && d.kind !== "renewal") return n + " is neither an application nor a renewal";
       if (!Array.isArray(d.stages) || !d.applicant || !d.process || !d.answers || !d.confirm || !d.renewal || !d.docs) return n + " is missing parts";
-      for (var j = 0; j < d.stages.length; j++) if (METHOD_IDS.indexOf(d.stages[j].method || "") < 0) return n + ", stage " + (j + 1) + " has an unknown method";
+      if (!strs(d, ["created", "checkedAgainst"]) || !strs(d.applicant, ["name", "type", "address", "contact", "phone", "email"]) ||
+        !strs(d.process, ["name", "products", "materials", "fibre"]) || !strs(d.renewal, ["licenceNo", "issued", "validUntil", "termMonths", "windowDays", "changes"]) ||
+        !listOf(d.productPhotos, PHOTO) || !listOf(d.custom, ["id", "text", "source"]) || !listOf(d.customDocs, ["id", "text"]) ||
+        !mapOf(d.answers, function (a) { return strs(a, ["v"]) && (a.why === undefined || typeof a.why === "string"); }) ||
+        !mapOf(d.confirm, function (c) { return strs(c, ["text", "on"]); }) || !mapOf(d.docs, function (x) { return typeof x === "boolean"; })) return n + " has a part that is missing or of the wrong kind";
+      for (var j = 0; j < d.stages.length; j++) {
+        var g = d.stages[j];
+        if (!strs(g, ["id", "name", "outWhy", "method", "description", "tools", "materials", "who", "where"]) || typeof g.inScope !== "boolean" || !listOf(g.photos, PHOTO)) return n + ", stage " + (j + 1) + " is damaged";
+        if (METHOD_IDS.indexOf(g.method) < 0) return n + ", stage " + (j + 1) + " has an unknown method";
+      }
     }
     return "";
   }
